@@ -1,6 +1,6 @@
 ---
 name: atlas-verify-webgpu
-description: Use when verifying a change in the browser for AtlasJS (apps/webgpu or apps/dino-brawl), when the preview looks wrong for no obvious reason, or when driving the game to check gameplay behaviour — covers the WGSL rebuild requirement, WebGPU compile errors that never surface as console errors, RAF throttling that produces a black canvas with zero errors, a dev server serving a stale scene after hot-reload, a preview running on a different port than the one announced, and the input pitfalls that make simulated clicks and held keys silently do nothing.
+description: Use when verifying a change in the browser for AtlasJS (apps/webgpu, apps/bump-royal or apps/tiled-sandbox), when the preview looks wrong for no obvious reason, or when driving the game to check gameplay behaviour — covers the WGSL rebuild requirement, WebGPU compile errors that never surface as console errors, RAF throttling that produces a black canvas with zero errors, a dev server serving a stale scene after hot-reload, a preview running on a different port than the one announced, and the input pitfalls that make simulated clicks and held keys silently do nothing.
 ---
 
 # Browser verification (AtlasJS)
@@ -26,9 +26,9 @@ It comes out as **`warn`** (`Error while parsing WGSL:`), then gets drowned unde
 - Read the console **without** the `onlyErrors` filter.
 - For the exact error reliably, compile the shader in the page and read `getCompilationInfo()`.
 
-## 3. `apps/dino-brawl` is throttled out of the foreground
+## 3. `apps/bump-royal` and `apps/tiled-sandbox` are throttled out of the foreground
 
-Its loop runs on RAF: if the browser panel isn't in the foreground, you get a **black canvas at 0 fps with no error at all**. Bring the tab to the front before judging anything.
+Their loop runs on RAF: if the browser panel isn't in the foreground, you get a **black canvas at 0 fps with no error at all**. Bring the tab to the front before judging anything.
 
 Programmatic canvas readback (`drawImage`/`getImageData`) returns empty for the same reason. It works on `apps/webgpu`, whose loop is a `setInterval` — but **`setInterval` is throttled too**, to roughly 1 Hz, whenever the tab does not really have focus. The canvas keeps rendering, so nothing looks broken; what breaks is anything that *accumulates* over frames. A trail sampled once per tick built 2 points instead of 50 and read as "the feature doesn't work". Click inside the page to give it focus, and treat any accumulated quantity measured otherwise as unverified. Static geometry is still trustworthy at 1 Hz; growth over time is not.
 
@@ -50,7 +50,7 @@ When the port is already taken, Vite silently picks another one while the harnes
 
 `tabs_select` fronts a tab; it does not display the Browser pane. While the pane is hidden, `computer{action:"screenshot"}` fails outright with "the Browser pane is not displayed, so the page is not compositing frames" — an explicit error, so it can't be mistaken for a broken render.
 
-The subtler state is a pane that is displayed but small: the app renders, yet sits at **4 fps**. Nothing behavioural is observable there. A dino-brawl attack lasts ~0.23 s, so at 250 ms per frame an entire attack — wind-up, strike and recovery — completes *between two frames*. Once the pane is properly displayed the loop reaches 60 fps and `dt` drops to ~16 ms, which is the only regime where hit counts, phase motion and per-phase events mean anything. **Read the on-screen fps counter before trusting any behavioural observation**, and treat anything measured at 4 fps as unverified.
+The subtler state is a pane that is displayed but small: the app renders, yet sits at **4 fps**. Nothing behavioural is observable there. A sword attack in the former dino-brawl app lasted ~0.23 s, so at 250 ms per frame an entire attack — wind-up, strike and recovery — completes *between two frames*. Once the pane is properly displayed the loop reaches 60 fps and `dt` drops to ~16 ms, which is the only regime where hit counts, phase motion and per-phase events mean anything. **Read the on-screen fps counter before trusting any behavioural observation**, and treat anything measured at 4 fps as unverified.
 
 ## 7. `javascript_tool` drops the pane out of the foreground
 

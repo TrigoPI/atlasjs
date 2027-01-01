@@ -9,16 +9,16 @@
       "autoPort": true
     },
     {
-      "name": "dino-brawl",
+      "name": "bump-royal",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "dino-brawl", "dev"],
+      "runtimeArgs": ["--filter", "bump-royal", "dev"],
       "port": 5173,
       "autoPort": true
     },
     {
-      "name": "bump-royal",
+      "name": "tiled-sandbox",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "bump-royal", "dev"],
+      "runtimeArgs": ["--filter", "tiled-sandbox", "dev"],
       "port": 5173,
       "autoPort": true
     }

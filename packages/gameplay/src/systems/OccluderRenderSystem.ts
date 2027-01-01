@@ -34,7 +34,7 @@ export class OccluderRenderSystem implements NexusSystem {
         ) => {
           const node: TileMapNode = this.resolveNode(entity, strip);
 
-          syncNodeTransform(
+          const position: Vec2 = syncNodeTransform(
             node,
             worldTransform,
             this.positionScratch,
@@ -47,8 +47,8 @@ export class OccluderRenderSystem implements NexusSystem {
             node,
             this.sortingLayers,
             strip.sortingLayer,
-            0,
-            strip.footY,
+            strip.sortingOrder,
+            position.y + strip.footY * this.scaleScratch.y,
           );
         },
       );

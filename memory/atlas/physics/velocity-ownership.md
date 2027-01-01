@@ -234,7 +234,7 @@ Un commit par brique.
 `apps/dino-brawl/src/game/scripts/player/PlayerDashScript.ts:176`,
 `apps/dino-brawl/src/game/scripts/combat/HurtReactionScript.ts:111`. (Le hitstop, lui, ne passe pas
 par `move()` : il vit sur l'échelle de temps — cf. [[scoped-time-and-timers]] — et son canal
-`HitInfo.hitstop` reste d'ailleurs inerte par défaut, [[APP-22-hitinfo-hitstop-channel-is-write-only]].)
+`HitInfo.hitstop` reste d'ailleurs inerte par défaut, `APP-22`, supprimée avec dino-brawl le 2027-01-01.)
 **bump-royal est sur (C).**
 
 **Le moteur porte les deux et ne choisit pas.** C'est le résultat voulu, pas une dette. Les briques

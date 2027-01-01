@@ -4,9 +4,11 @@ status: vision
 domain: gameplay
 source: "[[occluder-ysort]]"
 effort: L
-verified: 2026-08-20
+verified: 2027-01-01
 ---
 
-# Approches alternatives pour les occluders (flyweight zéro-entité, détection automatique)
+# Backend « zéro entité » pour les strips
 
-Deux stratégies alternatives au backend actuel (une entité `OccluderStrip` par strip, baker piloté par un rectangle `occluder_regions`) restent non implémentées : un backend « flyweight zéro-entité » qui pousserait directement des sort keys dans le `RenderQueue` sans entité ECS, à envisager seulement si le profiler réclame une échelle de plusieurs milliers d'occluders ; et une détection automatique par composantes connexes du calque `occluders` (sans rectangle d'intention), mode de secours moins précis pour les structures nord-sud ou les arbres.
+Chaque strip est aujourd'hui une entité `OccluderStrip`. Un backend qui pousserait directement des clés de tri dans le `RenderQueue`, sans entité ECS, n'est à envisager que si le profiler le réclame, avec plusieurs milliers de strips.
+
+La détection automatique par composantes connexes, autrefois dans cette note, est **écartée** : elle ne distingue pas un mur haut d'une clôture qui recule. Voir [[depth-sorted-map-objects]], §9.

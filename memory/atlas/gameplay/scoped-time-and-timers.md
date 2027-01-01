@@ -25,8 +25,8 @@ summary: "Échelle de temps héritée par sous-arbre et timers portés par le Sc
 > dériverait du runtime donnerait des tests verts et un jeu cassé.
 >
 > Ce qui reste hors périmètre est inchangé, cf. §8, plus trois dettes ouvertes à la clôture :
-> [[APP-22-hitinfo-hitstop-channel-is-write-only]], [[CORE-06-no-plugin-provides-time]] et
-> [[APP-23-hurtbox-test-helpers-duplicated]].
+> `APP-22`, [[CORE-06-no-plugin-provides-time]] et
+> `APP-23` (`APP-22` et `APP-23` : supprimées avec dino-brawl le 2027-01-01).
 
 ---
 

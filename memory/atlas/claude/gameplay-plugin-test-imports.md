@@ -22,7 +22,7 @@ import { ParticleEmitter, Transform2D } from "../src/components";   // → src, 
 
 **There is no error.** `addComponent` succeeds, the frame runs, and the symptom is a query that is simply always empty — in my case `world.hasComponent(entity, WorldTransform2D)` staying `false` forever, because `TransformPropagationSystem` was looking at the other `Transform2D`.
 
-The trap has a second half: **a test can pass through this bug.** `packages/gameplay/test/occluder-plugin.test.ts` imports from `@atlasjs/gameplay` and is green, because it only asserts `typeof OccluderStrip === "function"` and that `addComponent` does not throw. Neither observes cross-system behaviour, so the dual identity never surfaces. Copying that file as a template for a test that *does* observe behaviour is how you land in it.
+The trap has a second half: **a test can pass through this bug.** Until 2027-01-01, `packages/gameplay/test/occluder-plugin.test.ts` imported from `@atlasjs/gameplay` and was green, because it only asserted `typeof OccluderStrip === "function"` and that `addComponent` did not throw. Neither observed cross-system behaviour, so the dual identity never surfaced. It now imports from `../src` and asserts the real sort key, so it is safe to copy.
 
 Stacked on top, and hit first: `@atlasjs/gameplay` resolves through `exports` → `dist`, so before `pnpm --filter @atlasjs/gameplay build` even the `typeof` check fails with `undefined`. Fixing only that makes the surface tests go green and leaves the behavioural ones red, which points suspicion at the feature rather than at the import.
 

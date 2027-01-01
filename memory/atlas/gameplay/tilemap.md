@@ -245,7 +245,7 @@ groundMap.setTile(5, 5, grassTileset.indexOf(2, 0));
 // (calques "murs"/"déco" = mêmes lignes avec sortingOrder 10, 20…)
 ```
 
-A remplacé la double-boucle de ~15 lignes de l'ancien `apps/dino-brawl/src/game/EcsScene.ts` (100 entités-tuiles). Aujourd'hui la scène dino-brawl construit sa `Grid` et ses calques depuis Tiled ([`tiled/MapBuilder.ts`](../../../apps/dino-brawl/src/game/tiled/MapBuilder.ts)).
+A remplacé la double-boucle de ~15 lignes de l'ancien `apps/dino-brawl/src/game/EcsScene.ts` (100 entités-tuiles). Une carte dessinée dans Tiled se charge avec [`@atlasjs/tiled`](../../../packages/tiled/src/instantiateTiledMap.ts), qui construit la `Grid` et ses calques ; voir [`depth-sorted-map-objects.md`](depth-sorted-map-objects.md).
 
 ## 10. Stratégie de test
 

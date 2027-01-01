@@ -127,7 +127,7 @@ importers:
         specifier: ^7.3.1
         version: 7.3.1(@types/node@24.10.13)(lightningcss@1.32.0)(tsx@4.23.13)
 
-  apps/dino-brawl:
+  apps/tiled-sandbox:
     dependencies:
       '@atlasjs/assets':
         specifier: workspace:*
@@ -165,12 +165,9 @@ importers:
       '@atlasjs/rapier':
         specifier: workspace:*
         version: link:../../packages/rapier
-      '@atlasjs/utils':
+      '@atlasjs/tiled':
         specifier: workspace:*
-        version: link:../../packages/utils
-      '@fontsource/press-start-2p':
-        specifier: ^5.3.0
-        version: 5.3.0
+        version: link:../../packages/tiled
       react:
         specifier: ^19.2.0
         version: 19.2.4
@@ -178,6 +175,9 @@ importers:
         specifier: ^19.2.0
         version: 19.2.4(react@19.2.4)
     devDependencies:
+      '@atlasjs/utils':
+        specifier: workspace:*
+        version: link:../../packages/utils
       '@eslint/js':
         specifier: ^9.39.1
         version: 9.39.2
@@ -441,6 +441,30 @@ importers:
       '@webgpu/types':
         specifier: ^0.1.69
         version: 0.1.69
+
+  packages/tiled:
+    dependencies:
+      '@atlasjs/assets':
+        specifier: workspace:*
+        version: link:../assets
+      '@atlasjs/core':
+        specifier: workspace:*
+        version: link:../core
+      '@atlasjs/gameplay':
+        specifier: workspace:*
+        version: link:../gameplay
+      '@atlasjs/inertia':
+        specifier: workspace:*
+        version: link:../inertia
+      '@atlasjs/math':
+        specifier: workspace:*
+        version: link:../math
+      '@atlasjs/nexus':
+        specifier: workspace:*
+        version: link:../nexus
+      '@atlasjs/utils':
+        specifier: workspace:*
+        version: link:../utils
 
   packages/utils: {}
 
@@ -994,9 +1018,6 @@ packages:
   '@eslint/plugin-kit@0.4.1':
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
-
-  '@fontsource/press-start-2p@5.3.0':
-    resolution: {integrity: sha512-gxWFxdeDglPhEYSwEeooomcaFK8kSQYLQwVxfnOJeYRj2sPEHXjpVtFgEaYfqzOjuAJGrIcJOipu2KY5YkbyuQ==}
 
   '@humanfs/core@0.19.1':
     resolution: {integrity: sha512-5DyQ4+1JEUzejeK1JGICcideyfUbGixgS9jNgex5nqkW+cY7WZhxBigmieN5Qnw9ZosSNVC9KQKyb+GUaGyKUA==}
@@ -2913,8 +2934,6 @@ snapshots:
     dependencies:
       '@eslint/core': 0.17.0
       levn: 0.4.1
-
-  '@fontsource/press-start-2p@5.3.0': {}
 
   '@humanfs/core@0.19.1': {}
 

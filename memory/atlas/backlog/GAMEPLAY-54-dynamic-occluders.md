@@ -4,9 +4,11 @@ status: vision
 domain: gameplay
 source: "[[occluder-ysort]]"
 effort: L
-verified: 2026-08-20
+verified: 2027-01-01
 ---
 
-# Occluders dynamiques
+# Modifier les tuiles d'un strip en cours de partie
 
-Le modèle v1 suppose des occluders statiques : les instances et le `footY` d'un `OccluderStrip` sont bakés une fois au montage (`OccluderRenderSystem.resolveNode`) et jamais reconstruits. Faire bouger un occluder à l'exécution (porte, objet poussable) demanderait de rebâtir tuiles et `footY` en cours de partie — non supporté aujourd'hui.
+Un strip peut désormais **se déplacer** : son `footY` est local et `OccluderRenderSystem` recalcule la clé de tri à chaque frame. Un objet poussable ou une porte se fait d'ailleurs mieux avec un sprite, dont le pivot est posé au sol.
+
+Reste non géré : changer les **tuiles** d'un mur peint (mur détruit, passage qui s'ouvre). Le baking a lieu une fois au chargement, et le `TileMap` qui l'a nourri n'est pas conservé.
