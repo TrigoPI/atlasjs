@@ -21,6 +21,13 @@
       "runtimeArgs": ["--filter", "bump-royal", "dev"],
       "port": 5173,
       "autoPort": true
+    },
+    {
+      "name": "tiled-sandbox",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "tiled-sandbox", "dev"],
+      "port": 5173,
+      "autoPort": true
     }
   ]
 }
