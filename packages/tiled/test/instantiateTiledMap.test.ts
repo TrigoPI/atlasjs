@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { ASSET_MANAGER, AssetManager } from "@atlasjs/assets";
 import { EventBus, ServiceRegistry } from "@atlasjs/core";
 import { ComponentRegistry, NEXUS, NexusWorld } from "@atlasjs/nexus";
-import type { AssetLoader } from "@atlasjs/assets";
 import type { EngineEvents, SceneContext, StepSet } from "@atlasjs/core";
 import type { CollisionLayer } from "@atlasjs/inertia";
 import type { Entity } from "@atlasjs/nexus";
@@ -13,22 +12,23 @@ import {
   SpriteRenderer,
   TileMap,
   TileMapRenderer,
-  TileSet,
   Transform2D,
 } from "@atlasjs/gameplay";
 
-import type { SpriteRender, TileSetAsset } from "@atlasjs/gameplay";
+import type { SpriteRender } from "@atlasjs/gameplay";
 
+import {
+  FakeTextureLoader,
+  FakeTileSetLoader,
+  RecordingSpriteLoader,
+} from "./helpers/fakeAssets";
 import { TiledDocument, instantiateTiledMap } from "../src";
 import type {
-  ResolvedTileset,
   SortingLayerInput,
   TiledMapInstance,
   TiledMapOptions,
 } from "../src";
 import type { TiledMap } from "../src/tiled.raw.types";
-
-type Texture = TileSet["texture"];
 
 const SCALE: number = 3;
 const WORLD_LAYER: CollisionLayer = 4;
@@ -53,6 +53,8 @@ const fixture: TiledMap = {
     },
     {
       name: "props",
+      imagewidth: 32,
+      imageheight: 72,
       firstgid: 9,
       columns: 2,
       tilecount: 6,
@@ -62,6 +64,8 @@ const fixture: TiledMap = {
     },
     {
       name: "missing",
+      imagewidth: 16,
+      imageheight: 24,
       firstgid: 15,
       columns: 1,
       tilecount: 1,
@@ -135,25 +139,6 @@ const fixture: TiledMap = {
   ],
 };
 
-class FakeTileSetLoader implements AssetLoader<TileSetAsset, TileSet> {
-  public readonly type: string = "tileset";
-  public readonly loaded: TileSetAsset[] = [];
-
-  public async load(asset: TileSetAsset): Promise<TileSet> {
-    this.loaded.push(asset);
-
-    const texture: Texture = {
-      id: asset.texture.source,
-      __kind: "texture2D",
-      width: 256,
-      height: 256,
-      destroy: (): void => {},
-    };
-
-    return new TileSet(texture, asset);
-  }
-}
-
 function unusedScheduler(): StepSet {
   return {
     name: "test",
@@ -169,13 +154,14 @@ function unusedScheduler(): StepSet {
 describe("instantiateTiledMap", () => {
   let world: NexusWorld;
   let loader: FakeTileSetLoader;
+  let sprites: RecordingSpriteLoader;
   let ctx: SceneContext;
 
   const options: TiledMapOptions = {
     scale: SCALE,
     collisionLayer: WORLD_LAYER,
-    resolver: (tileset: ResolvedTileset): string | undefined =>
-      tileset.name === "missing" ? undefined : `/hashed/${tileset.name}.png`,
+    resolver: (image: string): string | undefined =>
+      image.includes("missing") ? undefined : `/hashed/${image}`,
     resolveSortingLayer: (layer: SortingLayerInput): string =>
       `${layer.groupPath.join("/")}:${layer.name}`,
   };
@@ -202,9 +188,12 @@ describe("instantiateTiledMap", () => {
   beforeEach(() => {
     world = new NexusWorld(new ComponentRegistry());
     loader = new FakeTileSetLoader();
+    sprites = new RecordingSpriteLoader();
 
     const assets: AssetManager = new AssetManager();
     assets.register(loader);
+    assets.register(new FakeTextureLoader());
+    assets.register(sprites);
 
     const services: ServiceRegistry = new ServiceRegistry();
     services.provide(NEXUS, world);
@@ -234,6 +223,7 @@ describe("instantiateTiledMap", () => {
     const map: TiledMapInstance = await instantiate();
 
     expect(map.tileLayers).toHaveLength(3);
+    expect(map.stripEntities).toEqual([]);
     expect(world.getChildren(map.grid)).toEqual(map.tileLayers);
 
     const [floor, roofGrass, roofProps]: readonly Entity[] = map.tileLayers;
@@ -245,10 +235,10 @@ describe("instantiateTiledMap", () => {
     expect(tilesOf(roofProps)).toEqual([[3, 2, 5]]);
 
     expect(world.requireComponent(floor, TileMap).tileset.texture.id).toBe(
-      "/hashed/grass.png",
+      "/hashed/tilesets/grass.png",
     );
     expect(world.requireComponent(roofProps, TileMap).tileset.texture.id).toBe(
-      "/hashed/props.png",
+      "/hashed/tilesets/props.png",
     );
   });
 
@@ -299,7 +289,7 @@ describe("instantiateTiledMap", () => {
     const render: SpriteRender = world.requireComponent(tree, SpriteRenderer);
     expect(render.sortingLayer).toBe("Entities");
     expect([render.flipX, render.flipY]).toEqual([true, false]);
-    expect(render.sprite.texture.id).toBe("/hashed/props.png");
+    expect(render.sprite.texture.id).toBe("/hashed/tilesets/props.png");
     expect([render.sprite.pivot.x, render.sprite.pivot.y]).toEqual([0.5, 1]);
     expect(render.sprite.rect).toMatchObject({
       x: 16,
@@ -348,7 +338,7 @@ describe("instantiateTiledMap", () => {
 
     expect(loader.loaded).toHaveLength(2);
     expect(loader.loaded[0]).toMatchObject({
-      texture: { source: "/hashed/grass.png" },
+      texture: { source: "/hashed/tilesets/grass.png" },
       tileWidth: 16,
       tileHeight: 24,
       columns: 4,
@@ -356,7 +346,7 @@ describe("instantiateTiledMap", () => {
       spacing: 2,
       margin: 1,
     });
-    expect(loader.loaded[1].texture.source).toBe("/hashed/props.png");
+    expect(loader.loaded[1].texture.source).toBe("/hashed/tilesets/props.png");
   });
 
   it("skips the cells and objects of an unresolved tileset", async () => {
@@ -365,6 +355,7 @@ describe("instantiateTiledMap", () => {
     });
 
     expect(loader.loaded).toEqual([]);
+    expect(sprites.loaded).toEqual([]);
     expect(map.tileLayers).toEqual([]);
     expect(map.objectEntities).toEqual([]);
     expect(map.points.spawn.x).toBe(150);

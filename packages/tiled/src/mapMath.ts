@@ -1,12 +1,9 @@
-import { Vec2 } from "@atlasjs/math";
-
 import type {
   PointObject,
   RectObject,
   ResolvedCell,
   ResolvedTileLayer,
   ResolvedTileset,
-  TileObject,
 } from "./resolved.types";
 
 export interface MapCollider {
@@ -23,11 +20,6 @@ export interface WorldPoint {
   readonly x: number;
   readonly y: number;
   readonly properties: Readonly<Record<string, unknown>>;
-}
-
-export interface TilePlacement {
-  readonly position: Vec2;
-  readonly scale: Vec2;
 }
 
 export function groupCellsByTileset(
@@ -71,17 +63,4 @@ export function worldPointFromObject(
     y: obj.y * scale,
     properties: obj.properties,
   };
-}
-
-export function tileObjectPlacement(
-  obj: TileObject,
-  scale: number,
-): TilePlacement {
-  const scaleX: number = (obj.width / obj.tileset.tileWidth) * scale;
-  const scaleY: number = (obj.height / obj.tileset.tileHeight) * scale;
-  const position: Vec2 = new Vec2(
-    (obj.x + obj.width / 2) * scale,
-    obj.y * scale,
-  );
-  return { position, scale: new Vec2(scaleX, scaleY) };
 }

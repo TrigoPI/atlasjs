@@ -3,17 +3,14 @@ import { describe, expect, it } from "vitest";
 import {
   colliderFromRect,
   groupCellsByTileset,
-  tileObjectPlacement,
   worldPointFromObject,
 } from "../src/mapMath";
-import type { TilePlacement } from "../src/mapMath";
 import type {
   PointObject,
   ResolvedCell,
   RectObject,
   ResolvedTileLayer,
   ResolvedTileset,
-  TileObject,
 } from "../src/resolved.types";
 
 const grass: ResolvedTileset = {
@@ -27,6 +24,7 @@ const grass: ResolvedTileset = {
   tileHeight: 32,
   spacing: 0,
   margin: 0,
+  rowsToFoot: new Map<number, number>(),
 };
 const props: ResolvedTileset = {
   name: "props",
@@ -39,6 +37,7 @@ const props: ResolvedTileset = {
   tileHeight: 32,
   spacing: 0,
   margin: 0,
+  rowsToFoot: new Map<number, number>(),
 };
 
 describe("groupCellsByTileset", () => {
@@ -47,6 +46,8 @@ describe("groupCellsByTileset", () => {
       name: "l",
       groupPath: [],
       order: 0,
+      ySorted: false,
+      rowsToFoot: 0,
       cells: [
         {
           cx: 0,
@@ -120,29 +121,5 @@ describe("worldPointFromObject", () => {
       y: 64,
       properties: {},
     });
-  });
-});
-
-describe("tileObjectPlacement", () => {
-  it("anchors the sprite base at the Tiled bottom-left point and scales it", () => {
-    const tree: TileObject = {
-      kind: "tile",
-      name: "tree",
-      x: 64,
-      y: 96,
-      width: 32,
-      height: 32,
-      tileset: props,
-      localIndex: 0,
-      flipX: false,
-      flipY: false,
-      groupPath: [],
-      properties: {},
-    };
-    const placement: TilePlacement = tileObjectPlacement(tree, 2);
-    expect(placement.position.x).toBe(160);
-    expect(placement.position.y).toBe(192);
-    expect(placement.scale.x).toBe(2);
-    expect(placement.scale.y).toBe(2);
   });
 });

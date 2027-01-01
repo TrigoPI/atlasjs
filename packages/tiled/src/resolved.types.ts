@@ -9,6 +9,29 @@ export interface ResolvedTileset {
   readonly tileHeight: number;
   readonly spacing: number;
   readonly margin: number;
+  readonly rowsToFoot: ReadonlyMap<number, number>;
+}
+
+export interface TileRect {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+export interface TileShape extends TileRect {
+  readonly kind: "box" | "circle";
+}
+
+export interface ResolvedTile {
+  readonly tileset: string;
+  readonly id: number;
+  readonly image: string;
+  readonly imageWidth: number;
+  readonly imageHeight: number;
+  readonly source: TileRect;
+  readonly footY: number;
+  readonly shapes: readonly TileShape[];
 }
 
 export interface ResolvedCell {
@@ -24,6 +47,8 @@ export interface ResolvedTileLayer {
   readonly name: string;
   readonly groupPath: readonly string[];
   readonly order: number;
+  readonly ySorted: boolean;
+  readonly rowsToFoot: number;
   readonly cells: readonly ResolvedCell[];
 }
 
@@ -41,10 +66,8 @@ export interface PointObject extends ObjectBase {
 
 export interface TileObject extends ObjectBase {
   readonly kind: "tile";
-  readonly tileset: ResolvedTileset;
-  readonly localIndex: number;
+  readonly tile: ResolvedTile;
   readonly flipX: boolean;
-  readonly flipY: boolean;
   readonly width: number;
   readonly height: number;
 }

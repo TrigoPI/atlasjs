@@ -1,10 +1,6 @@
 import { createLogger, type Logger } from "@atlasjs/utils";
 
-import type { ResolvedTileset } from "./resolved.types";
-
-export type TiledAssetResolver = (
-  tileset: ResolvedTileset,
-) => string | undefined;
+export type TiledAssetResolver = (image: string) => string | undefined;
 
 const logger: Logger = createLogger("TiledAssetResolver");
 

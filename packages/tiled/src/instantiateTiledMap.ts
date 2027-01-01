@@ -9,18 +9,16 @@ import type { TiledDocument } from "./TiledDocument";
 import type { TiledAssetResolver } from "./TiledAssetResolver";
 import type { SortingLayerInput } from "./sorting";
 import { ingestColliders } from "./ingestColliders";
+import { instantiateStrips } from "./instantiateStrips";
+import { instantiateTileObject } from "./instantiateTileObject";
+import { type MapAssets, loadMapAssets } from "./loadMapAssets";
 
 import {
-  type Sprite as SpriteType,
-  type SpriteRender,
-  type Tile,
-  type TileSet as TileSetType,
+  type Sprite,
+  type TileSet,
   Grid,
-  Sprite,
-  SpriteRenderer,
   TileMap,
   TileMapRenderer,
-  TileSetAsset,
   Transform2D,
 } from "@atlasjs/gameplay";
 
@@ -29,14 +27,11 @@ import type {
   ResolvedCell,
   ResolvedTileLayer,
   ResolvedTileset,
-  TileObject,
 } from "./resolved.types";
 
 import {
   type WorldPoint,
-  type TilePlacement,
   groupCellsByTileset,
-  tileObjectPlacement,
   worldPointFromObject,
 } from "./mapMath";
 
@@ -51,6 +46,7 @@ export interface TiledMapOptions {
 export interface TiledMapInstance {
   readonly grid: Entity;
   readonly tileLayers: readonly Entity[];
+  readonly stripEntities: readonly Entity[];
   readonly objectEntities: readonly Entity[];
   readonly points: Readonly<Record<string, WorldPoint>>;
 }
@@ -65,27 +61,12 @@ export async function instantiateTiledMap(
   const assets: AssetManager = ctx.services.get(ASSET_MANAGER);
   const objectLayer: string = options.objectSortingLayer ?? "Entities";
 
-  // prettier-ignore
-  const tilesets: Map<ResolvedTileset, TileSetType> = new Map<ResolvedTileset, TileSetType>();
-
-  for (const ts of document.tilesets) {
-    const url: string | undefined = options.resolver(ts);
-
-    if (url === undefined) {
-      continue;
-    }
-
-    const asset: TileSetAsset = TileSetAsset.fromPath(url, {
-      tileWidth: ts.tileWidth,
-      tileHeight: ts.tileHeight,
-      columns: ts.columns,
-      rows: ts.rows,
-      spacing: ts.spacing,
-      margin: ts.margin,
-    });
-
-    tilesets.set(ts, await assets.load<TileSetType>(asset));
-  }
+  const { tilesets, sprites }: MapAssets = await loadMapAssets(
+    assets,
+    document,
+    options.resolver,
+    logger,
+  );
 
   const grid: Entity = nexus.createEntity();
 
@@ -98,11 +79,18 @@ export async function instantiateTiledMap(
   );
 
   const tileLayers: Entity[] = [];
+  const stripEntities: Entity[] = [];
 
   for (const layer of document.tileLayers) {
-    tileLayers.push(
-      ...instantiateTileLayer(nexus, grid, layer, tilesets, options, logger),
-    );
+    if (layer.ySorted) {
+      stripEntities.push(
+        ...instantiateStrips(nexus, grid, layer, tilesets, objectLayer),
+      );
+    } else {
+      tileLayers.push(
+        ...instantiateTileLayer(nexus, grid, layer, tilesets, options),
+      );
+    }
   }
 
   const objectEntities: Entity[] = [];
@@ -113,17 +101,16 @@ export async function instantiateTiledMap(
       const point: PointObject = obj;
       points[point.name] = worldPointFromObject(point, options.scale);
     } else if (obj.kind === "tile") {
-      const entity: Entity | undefined = instantiateTileObject(
-        nexus,
-        obj,
-        tilesets,
-        objectLayer,
-        options.scale,
-        logger,
-      );
+      const sprite: Sprite | undefined = sprites.get(obj);
 
-      if (entity !== undefined) {
-        objectEntities.push(entity);
+      if (sprite !== undefined) {
+        objectEntities.push(
+          instantiateTileObject(nexus, obj, sprite, {
+            scale: options.scale,
+            sortingLayer: objectLayer,
+            collisionLayer: options.collisionLayer,
+          }),
+        );
       }
     }
   }
@@ -136,16 +123,15 @@ export async function instantiateTiledMap(
     logger,
   );
 
-  return { grid, tileLayers, objectEntities, points };
+  return { grid, tileLayers, stripEntities, objectEntities, points };
 }
 
 function instantiateTileLayer(
   nexus: NexusWorld,
   grid: Entity,
   layer: ResolvedTileLayer,
-  tilesets: Map<ResolvedTileset, TileSetType>,
+  tilesets: ReadonlyMap<ResolvedTileset, TileSet>,
   options: TiledMapOptions,
-  logger: Logger,
 ): Entity[] {
   const entities: Entity[] = [];
   const sortingLayer: string = options.resolveSortingLayer({
@@ -157,11 +143,9 @@ function instantiateTileLayer(
     groupCellsByTileset(layer);
 
   for (const [resolvedTileset, cells] of buckets) {
-    const tileset: TileSetType | undefined = tilesets.get(resolvedTileset);
+    const tileset: TileSet | undefined = tilesets.get(resolvedTileset);
 
     if (tileset === undefined) {
-      // prettier-ignore
-      logger.warn(`Layer '${layer.name}': tileset '${resolvedTileset.name}' unresolved; ${cells.length} cells skipped.`);
       continue;
     }
 
@@ -186,52 +170,4 @@ function instantiateTileLayer(
   }
 
   return entities;
-}
-
-function instantiateTileObject(
-  nexus: NexusWorld,
-  obj: TileObject,
-  tilesets: Map<ResolvedTileset, TileSetType>,
-  sortingLayer: string,
-  scale: number,
-  logger: Logger,
-): Entity | undefined {
-  const tileset: TileSetType | undefined = tilesets.get(obj.tileset);
-  if (tileset === undefined) {
-    logger.warn(
-      `Tile-object '${obj.name}': tileset '${obj.tileset.name}' unresolved; skipped.`,
-    );
-    return undefined;
-  }
-
-  const tile: Tile | undefined = tileset.tryGetTile(obj.localIndex);
-  if (tile === undefined) {
-    logger.warn(
-      `Tile-object '${obj.name}': tile index ${obj.localIndex} out of range in tileset '${obj.tileset.name}'; skipped.`,
-    );
-    return undefined;
-  }
-
-  const base: SpriteType = tile.sprite;
-  const sprite: SpriteType = new Sprite(tileset.texture, {
-    rect: base.rect,
-    pivot: new Vec2(0.5, 1),
-  });
-
-  const placement: TilePlacement = tileObjectPlacement(obj, scale);
-  const entity: Entity = nexus.createEntity();
-  const transform: Transform2D = nexus.addComponent(entity, Transform2D);
-  transform.position.copyFrom(placement.position);
-  transform.scale.copyFrom(placement.scale);
-
-  const render: SpriteRender = nexus.addComponent(
-    entity,
-    SpriteRenderer,
-    sprite,
-  );
-  render.sortingLayer = sortingLayer;
-  render.flipX = obj.flipX;
-  render.flipY = obj.flipY;
-
-  return entity;
 }

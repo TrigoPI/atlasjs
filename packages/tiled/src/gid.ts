@@ -7,6 +7,7 @@ export interface ResolvedGid {
   readonly gid: number;
   readonly flipX: boolean;
   readonly flipY: boolean;
+  readonly flipDiagonal: boolean;
 }
 
 export function resolveGid(raw: number): ResolvedGid {
@@ -15,5 +16,6 @@ export function resolveGid(raw: number): ResolvedGid {
     gid: u & GID_MASK,
     flipX: (u & FLIP_H) !== 0,
     flipY: (u & FLIP_V) !== 0,
+    flipDiagonal: (u & FLIP_D) !== 0,
   };
 }

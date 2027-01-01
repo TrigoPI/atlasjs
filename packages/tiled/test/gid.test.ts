@@ -4,9 +4,24 @@ import { resolveGid } from "../src/gid";
 
 describe("resolveGid", () => {
   it("passes plain gids through untouched", () => {
-    expect(resolveGid(1)).toEqual({ gid: 1, flipX: false, flipY: false });
-    expect(resolveGid(65)).toEqual({ gid: 65, flipX: false, flipY: false });
-    expect(resolveGid(0)).toEqual({ gid: 0, flipX: false, flipY: false });
+    expect(resolveGid(1)).toEqual({
+      gid: 1,
+      flipX: false,
+      flipY: false,
+      flipDiagonal: false,
+    });
+    expect(resolveGid(65)).toEqual({
+      gid: 65,
+      flipX: false,
+      flipY: false,
+      flipDiagonal: false,
+    });
+    expect(resolveGid(0)).toEqual({
+      gid: 0,
+      flipX: false,
+      flipY: false,
+      flipDiagonal: false,
+    });
   });
 
   it("masks the horizontal flip flag (bit 31)", () => {
@@ -14,6 +29,7 @@ describe("resolveGid", () => {
       gid: 2,
       flipX: true,
       flipY: false,
+      flipDiagonal: false,
     });
   });
 
@@ -22,6 +38,7 @@ describe("resolveGid", () => {
       gid: 3,
       flipX: false,
       flipY: true,
+      flipDiagonal: false,
     });
   });
 
@@ -30,6 +47,7 @@ describe("resolveGid", () => {
       gid: 4,
       flipX: true,
       flipY: true,
+      flipDiagonal: true,
     });
   });
 });

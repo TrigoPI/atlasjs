@@ -1,20 +1,25 @@
 export type TiledLayer = TiledGroupLayer | TiledTileLayer | TiledObjectGroup;
 
-export interface TiledTileLayer {
-  type: "tilelayer";
+export interface TiledLayerBase {
   name: string;
-  data: number[];
+  offsetx?: number;
+  offsety?: number;
+  properties?: TiledProperty[];
 }
 
-export interface TiledGroupLayer {
+export interface TiledTileLayer extends TiledLayerBase {
+  type: "tilelayer";
+  data?: number[] | string;
+  chunks?: object[];
+}
+
+export interface TiledGroupLayer extends TiledLayerBase {
   type: "group";
-  name: string;
   layers: TiledLayer[];
 }
 
-export interface TiledObjectGroup {
+export interface TiledObjectGroup extends TiledLayerBase {
   type: "objectgroup";
-  name: string;
   objects: TiledObject[];
 }
 
@@ -26,9 +31,20 @@ export interface TiledObject {
   y: number;
   width: number;
   height: number;
+  rotation?: number;
   point?: boolean;
+  ellipse?: boolean;
+  capsule?: boolean;
+  polygon?: TiledPoint[];
+  polyline?: TiledPoint[];
+  text?: object;
   gid?: number;
   properties?: TiledProperty[];
+}
+
+export interface TiledPoint {
+  x: number;
+  y: number;
 }
 
 export interface TiledProperty {
@@ -37,7 +53,26 @@ export interface TiledProperty {
   value: unknown;
 }
 
-export interface TiledTileSet {
+export interface TiledTile {
+  id: number;
+  image?: string;
+  imagewidth?: number;
+  imageheight?: number;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  objectgroup?: TiledObjectGroup;
+  properties?: TiledProperty[];
+}
+
+export interface TiledExternalTileSet {
+  firstgid: number;
+  source: string;
+}
+
+export interface TiledEmbeddedTileSet {
+  source?: undefined;
   name: string;
   columns: number;
   imagewidth?: number;
@@ -49,7 +84,12 @@ export interface TiledTileSet {
   spacing?: number;
   margin?: number;
   image?: string | null;
+  objectalignment?: string;
+  tileoffset?: TiledPoint;
+  tiles?: TiledTile[];
 }
+
+export type TiledTileSet = TiledEmbeddedTileSet | TiledExternalTileSet;
 
 export interface TiledMap {
   width: number;

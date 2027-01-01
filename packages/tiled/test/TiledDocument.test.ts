@@ -27,6 +27,8 @@ const fixture: unknown = {
     },
     {
       name: "props",
+      imagewidth: 512,
+      imageheight: 512,
       firstgid: 65,
       columns: 16,
       tilecount: 256,
@@ -160,13 +162,19 @@ describe("TiledDocument objects", () => {
     const tree: TileObject = byName["tree"] as TileObject;
     expect(tree).toMatchObject({
       kind: "tile",
-      localIndex: 240,
+      tile: {
+        tileset: "props",
+        id: 0,
+        image: "../assets/tilesets/props/props.png",
+        source: { x: 0, y: 0, width: 32, height: 32 },
+        footY: 32,
+        shapes: [],
+      },
       width: 32,
       height: 32,
       x: 64,
       y: 96,
     });
-    expect(tree.tileset.name).toBe("props");
 
     const wall: RectObject = byName["wall"] as RectObject;
     expect(wall).toMatchObject({
