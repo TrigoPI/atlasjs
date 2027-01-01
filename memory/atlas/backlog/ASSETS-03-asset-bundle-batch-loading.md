@@ -38,4 +38,4 @@ Cette note ne recoupe **pas** [[ASSETS-01-asset-manager-hardening]] : celle-là 
 
 **Accroche :** `packages/assets/src/AssetManager.ts:32-63` — `load()` détient déjà la déduplication (`this.loading`) sur laquelle un lot doit s'appuyer pour ne pas compter deux fois le même asset dans sa progression, et c'est le seul endroit qui sait quand une resource passe de « en vol » à « chargée ». Le bundle se pose au-dessus, sans toucher au manager, sauf pour le refcount s'il est retenu.
 
-**À rapprocher de :** [[GAMEPLAY-106-tiled-importer]] — l'importateur Tiled consommera un bundle (les tilesets de `MapBuilder.ts:88` sont aujourd'hui chargés un par un, hors de toute progression) ; ce chantier en est le préalable naturel.
+**À rapprocher de :** `GAMEPLAY-106` (importeur Tiled), **livré** dans `@atlasjs/tiled` et donc sorti du backlog. Il charge désormais tilesets et sprites en parallèle (`packages/tiled/src/loadMapAssets.ts`), mais sans progression : un bundle la lui apporterait. La suite est dans [[GAMEPLAY-121-tiled-map-asset-and-object-factories]].

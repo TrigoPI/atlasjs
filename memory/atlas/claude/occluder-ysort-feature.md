@@ -1,18 +1,19 @@
 ---
 name: occluder-ysort-feature
-description: "Occluder Y-sort (occluders larger than a tile) — implemented & browser-verified 2026-08-03; shares its Tiled rectangle with the Phase-3 world-solidity colliders."
+description: "Depth-sorting map objects larger than a tile — foot line defined once in the Tiled tileset, imported by @atlasjs/tiled; the occluder_regions rectangles are gone."
 type: project
-modified: 2026-08-03
+modified: 2027-01-01
 ---
 
-On 2026-08-03, built **occluder Y-sort**: large occluders (walls / trees / buildings bigger than one tile) that must pass **in front of OR behind** the player — which the binary Ground/Overhead layers couldn't do.
+Large map objects (houses, trees, walls) pass in front of or behind the player because each block of pixels has **one** sort key: the Y of its foot line, on a `ySorted` sorting layer. Split by depth, never by height.
 
-Core model: an occluder = N **strips**, each a bag of tile instances with **one** sort key = `footY` (its foot/base line). A strip renders as a single `TileMapNode` on the `ySorted` `Entities` layer, so it interleaves with the player via the existing `applySortFields`/`RenderQueue`. **Split by depth (base line), never by height.** Visual granularity (instances) ≠ sort granularity (one key).
+**Since 2027-01-01** (branch `feat/claude/GAMEPLAY-106-tiled-importer`, browser-verified in `apps/tiled-sandbox`) the foot line lives in the **Tiled tileset**, not in the map:
+- **Objects** (tree, house): an image-collection tile with its footprint drawn in Tiled's collision editor. That one shape gives the collider and the foot line; the sprite pivot sits on it, so `position.y` is the key. `foot_y` overrides it.
+- **Painted walls**: tile layer with `y_sorted` = true, tiles carrying `rows_to_foot` (default 0), plus an additive layer-level `rows_to_foot`. Colliders stay hand-drawn in the `colliders` layer.
+- **L-shaped buildings**: several objects, one per wing.
 
-Authoring in Tiled — **naming convention is all-lowercase snake_case** (the user's choice; the code matches it): **tile layers** named `occluders_*` (e.g. `occluders_walls`, `occluders_trees`) — `MapBuilder` detects them via `layer.name.startsWith("occluders")`; the **object layer** is `occluder_regions` — `isOccluderRegion` matches via `groupPath.includes("occluder_regions")` (or property `occluder=true`). One tile layer **per tileset** (the user has multiple occluder tilesets by category). Drop one rectangle per occluder on `occluder_regions`; its bottom edge = the foot/sort line (property `slice: "single" | "perRow"`). A pure baker (`bakeOccluderStrips`, in `packages/gameplay/src/systems/utils/`) turns each rectangle into strips; `ingestOccluders` (app) spawns lightweight `OccluderStrip` entities parented to the Grid. **Backend 1 (static entities)** chosen; flyweight/zero-entity backend = backlog.
+The first version (2026-08-03, in dino-brawl) used `occluders_*` layer names and one `occluder_regions` rectangle per instance. The user judged it the wrong approach: too much work per placed object. It is removed, with no compatibility.
 
-Design doc: `memory/atlas/gameplay/occluder-ysort.md` (the implementation-plan doc was removed after completion). **Implemented on branch `claude/feat/occluder-ysort` (subagent-driven, 5 tasks + 1 fix wave; gameplay 188/188 + tsc clean; whole-branch review opus = merge-ready), committed, and BROWSER-VERIFIED by the user** (player draws in front below the foot line, behind above). Follow-up bug fixed same day: `TiledDocument` was **dropping nameless objects** AND **omitting the object-layer name from `groupPath`**, so occluder rects weren't detected — fixed to keep nameless rects + include the objectgroup in `groupPath` (test: `apps/dino-brawl/test/tiled/ingestOccluders.test.ts`). Backlog: frame()-driven plugin-wiring test; overlapping-region dedup (spec §5 = first-rect-wins); dev-warn is layer-granularity only.
+**Why:** authoring cost was the problem, not rendering. Define once in the tileset, then just place.
 
-**Why:** unblocks correct sorting of decor taller/wider than the tile grid — the exact gap the user hit with the ground/overhead trick.
-
-**How to apply:** feature is done. The **same `occluder_regions` rectangle** is the designed anchor for the Phase-3 world-solidity colliders (body-less `Collider2D`, layer `Occluder`) — the collision layer itself is already shipped (see [[next-feature-collisions]]); Phase 3 is the natural next feature. Repo execution style: subagent-driven, user commits each step (see [[execution-cadence-preference]], [[verify-against-committed-head]]); app browser-verify caveats: [[sandbox-browser-verify-gotchas]], [[vite-type-only-imports]].
+**How to apply:** design in `memory/atlas/gameplay/depth-sorted-map-objects.md`. Do not reintroduce per-instance rectangles. The map was hand-written: no real Tiled export has been imported yet (GAMEPLAY-122). The user plans to delete `apps/dino-brawl` themselves. Related: [[execution-cadence-preference]], [[gameplay-plugin-test-imports]], [[sandbox-browser-verify-gotchas]].

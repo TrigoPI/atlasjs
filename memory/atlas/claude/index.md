@@ -11,7 +11,7 @@ Corrige librement : une note fausse ici vaut une erreur répétée à chaque ses
 - [[vite-type-only-imports]] — app/script files must `import type` type-only symbols; tsc passes but Vite runtime breaks (black screen) — browser-verify
 - [[run-prettier-before-staging]] — repo HAS a .prettierrc; format touched .ts/.tsx before staging (scoped, never repo-wide). But the vault's *.md are NOT prettier-maintained → edit them semantic-only, do NOT reformat (tables/code churn)
 - [[sandbox-browser-verify-gotchas]] — WebGPU pane slow/flaky + HMR serves stale scene; restart dev server, use a window.__scene stash to inspect nodes
-- [[occluder-ysort-feature]] — implemented & browser-verified; large occluders = strips sorted by footY (Tiled `occluder_regions` rects); shares that rectangle with Phase-3 colliders
+- [[occluder-ysort-feature]] — remplacé le 2027-01-01 par `@atlasjs/tiled` : ligne de pieds dans le tileset (forme de collision, `rows_to_foot`, calque `y_sorted`) ; plus de rectangles `occluder_regions` ni de préfixe `occluders_*`
 - [[next-feature-collisions]] — collision layer (Phase 1) shipped; Phase 3 world-solidity now done (see below, on a branch)
 - [[world-collisions-character-controller]] — Phase-3 solidity via rapier KinematicCharacterController; merge-ready on branch feat/claude/tilemap-collision (not merged); gotchas: kinematic≠blocked, events≠solidity, Collider2D.offset not pivot
 - [[prefab-instantiation-feature]] — SHIPPED to dev: definePrefab + EntityBuilder + this.instantiate/destroy; the GameEntity.destroy-only script-leak is now mitigated in-package (ScriptHost marker + onRemove, merged to dev 2026-08-08); real Nexus onEntityDestroyed signal still backlog

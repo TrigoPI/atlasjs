@@ -144,6 +144,8 @@ Le character controller est une **requête** contre le monde tel que laissé par
 
 ## 8. `apps/dino-brawl` — authoring & câblage
 
+> Depuis le 2027-01-01, l'ingestion des colliders vit dans `@atlasjs/tiled` (`packages/tiled/src/ingestColliders.ts`), et `occluder_regions` n'existe plus : voir [`../gameplay/depth-sorted-map-objects.md`](../gameplay/depth-sorted-map-objects.md). Ce qui suit décrit le câblage d'origine.
+
 - `config.ts` : `defineCollisionLayers("Player", "Occluder", "World")`.
 - **`game/tiled/ingestColliders.ts`** (calqué sur `ingestOccluders.ts`) : parcourt `doc.objects`, filtre les `RectObject` dont `groupPath.includes("colliders")` (ou `properties.collider === true`), `colliderFromRect(obj, MAP_SCALE)` → pour chaque : `createEntity` + `Transform2D`(position = coin monde du rect) + `Collider2D({ type: "box", width, height })` avec `layer = CollisionLayers.World`. Entité body-less → collider **statique** (cf. `PhysicsPushSystem` place les colliders body-less à `transform.position + offset`). Parenté à la `Grid` optionnelle (cohérent avec les strips occluders). Appelé par le `MapBuilder`/scène là où `ingestOccluders` l'est.
 - `spawnPlayer.ts` : `nexus.addComponent(player, CharacterController2D)` ; `playerCollider.collidesWith = CollisionLayers.World` (le mask du filtre de slide). `PlayerMovementScript` : `this.transform.translate(...)` → `this.character.move(...)` (récupère le token `CharacterController` en `onCreate`).

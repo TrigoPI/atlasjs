@@ -4,7 +4,7 @@ status: todo
 domain: gameplay
 source: "[[occluder-ysort]]"
 effort: M
-verified: 2026-08-20
+verified: 2027-01-01
 ---
 
 # Optimisations de rendu des occluders (culling par strip, atlas/texture-array partagé)
