@@ -2,7 +2,6 @@
 id: APP-02
 status: todo
 domain: app
-source: "[cleanup](../../../apps/dino-brawl/docs/cleanup.md)"
 effort: S
 verified: 2026-08-21
 ---

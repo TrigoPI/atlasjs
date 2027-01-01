@@ -16,4 +16,4 @@ The first version (2026-08-03, in dino-brawl) used `occluders_*` layer names and
 
 **Why:** authoring cost was the problem, not rendering. Define once in the tileset, then just place.
 
-**How to apply:** design in `memory/atlas/gameplay/depth-sorted-map-objects.md`. Do not reintroduce per-instance rectangles. The map was hand-written: no real Tiled export has been imported yet (GAMEPLAY-122). The user plans to delete `apps/dino-brawl` themselves. Related: [[execution-cadence-preference]], [[gameplay-plugin-test-imports]], [[sandbox-browser-verify-gotchas]].
+**How to apply:** design in `memory/atlas/gameplay/depth-sorted-map-objects.md`. Do not reintroduce per-instance rectangles. The map was hand-written: no real Tiled export has been imported yet (GAMEPLAY-122). `apps/dino-brawl` was deleted on 2027-01-01; its last version is at commit `9b0df23`. Related: [[execution-cadence-preference]], [[gameplay-plugin-test-imports]], [[sandbox-browser-verify-gotchas]].

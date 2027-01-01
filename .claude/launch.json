@@ -9,13 +9,6 @@
       "autoPort": true
     },
     {
-      "name": "dino-brawl",
-      "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "dino-brawl", "dev"],
-      "port": 5173,
-      "autoPort": true
-    },
-    {
       "name": "bump-royal",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--filter", "bump-royal", "dev"],
