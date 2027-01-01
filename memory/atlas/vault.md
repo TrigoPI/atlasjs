@@ -16,7 +16,7 @@ Trois coûts constatés dans l'ancienne organisation de `docs/` :
 2. **La colonne « Statut » du README est une heuristique fragile.** `describeDoc` grep `/statut|status/i` dans les 8 premières lignes d'un doc, nettoie les backticks, échappe les `|`, puis tronque à 90 caractères en reculant pour ne pas couper au milieu d'un lien markdown — une centaine de lignes de code pour reconstruire un champ qui devrait être du frontmatter.
 3. **La mémoire agent vit hors du dépôt.** 17 notes dans `~/.claude/projects/…/memory/`, non versionnées, invisibles pour l'auteur du projet, sans lien possible vers les docs de design.
 
-Les IDs de backlog (`APP-09`) sont **conservés** : leur bureaucratie (unicité, double présence nom de fichier + frontmatter) est réelle, mais ils servent de handle en conversation, ce qu'un slug seul ne remplace pas.
+Les IDs de backlog (`APP-25`) sont **conservés** : leur bureaucratie (unicité, double présence nom de fichier + frontmatter) est réelle, mais ils servent de handle en conversation, ce qu'un slug seul ne remplace pas.
 
 ## 2. Arborescence cible
 

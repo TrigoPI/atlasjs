@@ -16,7 +16,7 @@ Corrige librement : une note fausse ici vaut une erreur répétée à chaque ses
 - [[world-collisions-character-controller]] — Phase-3 solidity via rapier KinematicCharacterController; merge-ready on branch feat/claude/tilemap-collision (not merged); gotchas: kinematic≠blocked, events≠solidity, Collider2D.offset not pivot
 - [[prefab-instantiation-feature]] — SHIPPED to dev: definePrefab + EntityBuilder + this.instantiate/destroy; the GameEntity.destroy-only script-leak is now mitigated in-package (ScriptHost marker + onRemove, merged to dev 2026-08-08); real Nexus onEntityDestroyed signal still backlog
 - [[audio-system-feature]] — SHIPPED to dev 2026-08-11: @atlasjs/audio backend (AudioEngine/AudioLoader/AudioPlugin) + gameplay integration (AudioSource/AudioSystem/AudioApi); SFX + looping music + volume; injectable SSR-safe engine (node tests, no jsdom); GameplayPlugin hard-requires AUDIO_ENGINE
-- [[dino-brawl-typecheck-command]] — bare `tsc --noEmit` in the app is a NO-OP; must use `-p tsconfig.app.json`
+- [[app-typecheck-command]] — dans bump-royal et tiled-sandbox, `tsc --noEmit` seul ne vérifie RIEN ; utiliser `pnpm --filter <app> typecheck`
 - [[weapon-attacks-feature]] — merged in dev; declarative AttackTimeline phases + MeleeHitResolver (2026-08-21); props inject AFTER construction → build lazily; hitstop inert by default
 - [[debug-gizmos-feature]] — SHIPPED to dev 2026-08-19: @atlasjs/gizmos immediate-mode collider/pivot gizmos; exposed a latent core ServiceRegistry bug; killed packages/editor
 - [[vault-reorganisation]] — docs/ → memory/atlas (2026-08-25) : index générés remplacés par des Bases, mémoire agent dans le dépôt derrière un hook SessionStart
